@@ -8,6 +8,7 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $pidFile = Join-Path $root "aurora-fx.pid"
 $stateFile = Join-Path $root "aurora-fx-state.json"
+$tempStateFile = Join-Path $root "aurora-fx-state.tmp"
 $runKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
 
 if (-not $KeepStartup) {
@@ -25,3 +26,4 @@ Get-CimInstance Win32_Process |
 
 Remove-Item -LiteralPath $pidFile -Force -ErrorAction SilentlyContinue
 Remove-Item -LiteralPath $stateFile -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath $tempStateFile -Force -ErrorAction SilentlyContinue

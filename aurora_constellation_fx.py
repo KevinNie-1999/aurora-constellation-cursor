@@ -297,6 +297,10 @@ def remove_runtime_files() -> None:
         STATE_FILE.unlink(missing_ok=True)
     except OSError:
         pass
+    try:
+        STATE_FILE.with_suffix(".tmp").unlink(missing_ok=True)
+    except OSError:
+        pass
 
 
 class LayeredRenderer:
@@ -418,6 +422,7 @@ class AuroraEffects:
         self.last_mouse = get_cursor_pos()
         self.button_states = {VK_LBUTTON: False, VK_RBUTTON: False, VK_MBUTTON: False}
         self.frame_count = 0
+        self.frame_error_count = 0
         self.burst_count = 0
         self.running = True
         self.effects_visible = False
@@ -655,36 +660,44 @@ class AuroraEffects:
         self.render_effects()
 
     def write_state(self) -> None:
-        rect = Rect()
-        user32.GetWindowRect(self.hwnd, ctypes.byref(rect))
-        state = {
-            "pid": os.getpid(),
-            "hwnd": self.hwnd,
-            "engine": "win32-update-layered-window-alpha",
-            "virtual_screen": {
-                "x": self.virtual_x,
-                "y": self.virtual_y,
-                "width": self.width,
-                "height": self.height,
-            },
-            "window_rect": {
-                "left": rect.left,
-                "top": rect.top,
-                "right": rect.right,
-                "bottom": rect.bottom,
-            },
-            "theme": "Aurora Constellation Glass",
-            "features": ["visible_particle_trail", "three_ring_click_burst", "click_through"],
-            "runtime": {
-                "frames": self.frame_count,
-                "particles": len(self.particles),
-                "rings": len(self.rings),
-                "bursts": self.burst_count,
-            },
-        }
         temp_file = STATE_FILE.with_suffix(".tmp")
-        temp_file.write_text(json.dumps(state, indent=2), encoding="ascii")
-        temp_file.replace(STATE_FILE)
+        try:
+            rect = Rect()
+            user32.GetWindowRect(self.hwnd, ctypes.byref(rect))
+            state = {
+                "pid": os.getpid(),
+                "hwnd": self.hwnd,
+                "engine": "win32-update-layered-window-alpha",
+                "virtual_screen": {
+                    "x": self.virtual_x,
+                    "y": self.virtual_y,
+                    "width": self.width,
+                    "height": self.height,
+                },
+                "window_rect": {
+                    "left": rect.left,
+                    "top": rect.top,
+                    "right": rect.right,
+                    "bottom": rect.bottom,
+                },
+                "theme": "Aurora Constellation Glass",
+                "features": ["visible_particle_trail", "three_ring_click_burst", "click_through"],
+                "runtime": {
+                    "frames": self.frame_count,
+                    "particles": len(self.particles),
+                    "rings": len(self.rings),
+                    "bursts": self.burst_count,
+                    "frame_errors": self.frame_error_count,
+                },
+            }
+            temp_file.write_text(json.dumps(state, indent=2), encoding="ascii")
+            temp_file.replace(STATE_FILE)
+        except OSError:
+            logging.warning("Could not update Aurora FX runtime state", exc_info=True)
+            try:
+                temp_file.unlink(missing_ok=True)
+            except OSError:
+                pass
 
     def pump_messages(self) -> None:
         message = Msg()
@@ -699,16 +712,21 @@ class AuroraEffects:
         try:
             while self.running:
                 frame_started = time.monotonic()
-                self.pump_messages()
-                now = time.monotonic()
-                elapsed = min(0.07, max(0.001, now - self.last_time))
-                self.last_time = now
-                self.poll_mouse()
-                self.update(elapsed)
-                self.render(now)
-                self.frame_count += 1
-                if self.frame_count % 15 == 0:
-                    self.write_state()
+                try:
+                    self.pump_messages()
+                    now = time.monotonic()
+                    elapsed = min(0.07, max(0.001, now - self.last_time))
+                    self.last_time = now
+                    self.poll_mouse()
+                    self.update(elapsed)
+                    self.render(now)
+                    self.frame_count += 1
+                    if self.frame_count % 15 == 0:
+                        self.write_state()
+                except Exception:
+                    self.frame_error_count += 1
+                    logging.exception("Aurora FX frame failed")
+                    time.sleep(min(1.0, 0.1 * self.frame_error_count))
                 time.sleep(max(0.001, FRAME_SECONDS - (time.monotonic() - frame_started)))
         finally:
             self.renderer.close()
@@ -721,7 +739,11 @@ def main() -> None:
     configure_dpi_awareness()
     write_pid()
     atexit.register(remove_runtime_files)
-    AuroraEffects().run()
+    try:
+        AuroraEffects().run()
+    except Exception:
+        logging.exception("Aurora FX exited unexpectedly")
+        raise
 
 
 if __name__ == "__main__":

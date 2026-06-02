@@ -75,6 +75,7 @@ Remove-Item -LiteralPath (Join-Path $root "cursor-fx-state.json") -Force -ErrorA
 Remove-Item -LiteralPath (Join-Path $root "cursor-fx.trigger") -Force -ErrorAction SilentlyContinue
 Remove-Item -LiteralPath (Join-Path $root "aurora-fx.pid") -Force -ErrorAction SilentlyContinue
 Remove-Item -LiteralPath (Join-Path $root "aurora-fx-state.json") -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath (Join-Path $root "aurora-fx-state.tmp") -Force -ErrorAction SilentlyContinue
 Remove-Item -LiteralPath (Join-Path $root "aurora-fx.trigger") -Force -ErrorAction SilentlyContinue
 
 Write-Host "Restored the Windows default cursor scheme."
