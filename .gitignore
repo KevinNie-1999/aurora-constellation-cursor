@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Runtime state
+aurora-fx.log
+aurora-fx.pid
+aurora-fx-state.json
+aurora-fx-state.tmp
+aurora-fx.trigger
+cursor-fx.log
+cursor-fx.pid
+cursor-fx-state.json
+cursor-fx.trigger
+
+# Machine-specific backups and unrelated local logs
+cursor-backup/
+*.reg
+solidworks-mcp.log
+
+# Intermediate image-generation source
+aurora-assets/*-chroma.png

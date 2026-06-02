@@ -1,0 +1,28 @@
+{
+  "name": "Aurora Constellation",
+  "sizes": [
+    32,
+    48,
+    64,
+    96
+  ],
+  "roles": {
+    "Arrow": "normal-select.cur",
+    "Help": "help-select.cur",
+    "AppStarting": "working-in-background.cur",
+    "Wait": "busy.cur",
+    "Crosshair": "precision-select.cur",
+    "IBeam": "text-select.cur",
+    "NWPen": "handwriting.cur",
+    "No": "unavailable.cur",
+    "SizeNS": "vertical-resize.cur",
+    "SizeWE": "horizontal-resize.cur",
+    "SizeNWSE": "diagonal-nwse-resize.cur",
+    "SizeNESW": "diagonal-nesw-resize.cur",
+    "SizeAll": "move.cur",
+    "UpArrow": "alternate-select.cur",
+    "Hand": "link-select.cur",
+    "Pin": "location-select.cur",
+    "Person": "person-select.cur"
+  }
+}
